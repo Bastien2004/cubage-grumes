@@ -75,6 +75,9 @@
         .resultat { border-radius:20px; }
         .dossier { border:0; border-left:8px solid var(--foret); border-radius:18px; box-shadow:0 6px 20px rgba(28,39,28,.08); }
         h1 { font-size:1.6rem; letter-spacing:-.01em; }
+        table { font-size:.95rem; }
+        th, td { padding-left:4px; padding-right:4px; }
+        tfoot td { font-size:1rem; }
         input::placeholder { font-size:1rem; font-weight:400; color:#7d8a7a; }
         .deco { display:block; margin:14px auto 0; }
     </style>
@@ -89,7 +92,7 @@
             <p class="doux">Faites un dossier par chantier ou par lot.</p>
         </header>
         <div class="carte nouveau">
-            <input id="nom-dossier" type="text" placeholder="Nom du dossier" aria-label="Nom du nouveau dossier" autocomplete="off" maxlength="60">
+            <input id="nom-dossier" type="text" placeholder="Nom du dossier (ex : Dupont)" aria-label="Nom du nouveau dossier" autocomplete="off" maxlength="60">
             <button class="principal" id="creer">+ Créer le dossier</button>
         </div>
         <div id="liste-dossiers"></div>
@@ -118,7 +121,7 @@
                     <div class="saisie"><input id="longueur" type="text" inputmode="decimal" autocomplete="off" placeholder="Longueur" aria-label="Longueur en mètres"><span class="unite">m</span></div>
                 </div>
             </div>
-            <div class="resultat" aria-live="polite"><span>Volume de cette grume</span><strong id="volume">0,000 m³</strong></div>
+            <div class="resultat" aria-live="polite"><span>Volume de cette grume</span><strong id="volume">0,000 m³</strong><span id="prix-grume" style="font-size:1.4rem;font-weight:700">0,00 €</span></div>
             <div style="display:grid;gap:10px;margin-top:12px">
                 <button class="jaune" id="ajouter" disabled>Ajouter la grume</button>
                 <button class="discret" id="annuler" hidden>Annuler la modification</button>
@@ -129,9 +132,9 @@
             <h2>Grumes du dossier (<span id="nb">0</span>)</h2>
             <p class="doux" id="aucune" style="margin-bottom:4px">Aucune grume. Entrez un diamètre et une longueur, puis touchez « Ajouter la grume ».</p>
             <table id="tableau" hidden>
-                <thead><tr><th>N°</th><th>Diamètre</th><th>Long.</th><th>Volume</th><th></th></tr></thead>
+                <thead><tr><th>N°</th><th>Ø cm</th><th>Long. m</th><th>m³</th><th>Prix</th><th></th></tr></thead>
                 <tbody id="lignes"></tbody>
-                <tfoot><tr><td colspan="3">Total</td><td colspan="2" id="total"></td></tr></tfoot>
+                <tfoot><tr><td colspan="3">Total</td><td id="total"></td><td id="total-prix"></td><td></td></tr></tfoot>
             </table>
             <p class="doux" id="astuce" style="margin-top:10px" hidden>Touchez une ligne pour la modifier.</p>
         </div>
@@ -151,7 +154,9 @@
         const num = (s) => parseFloat(String(s).replace(',', '.'));
         const fmt = (n, d = 3) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
         const brut = (n) => String(n).replace('.', ',');
-        const vol = (g) => Math.PI * Math.pow(g.d / 200, 2) * g.l;
+        const PRIX = 40; // € le m³ (à changer ici si besoin)
+        const vol = (g) => Math.round(Math.PI * Math.pow(g.d / 200, 2) * g.l * 1000) / 1000;
+        const fmtE = (n) => fmt(n, 2) + ' €';
         const total = (ds) => ds.grumes.reduce((s, g) => s + vol(g), 0);
         const dos = () => data.find((x) => x.id === cur);
         const pluriel = (n) => n + (n > 1 ? ' grumes' : ' grume');
@@ -178,7 +183,7 @@
                 b.innerHTML = '<span><b></b><small></small></span><span class="m3"></span>';
                 b.querySelector('b').textContent = d.nom;
                 b.querySelector('small').textContent = pluriel(d.grumes.length);
-                b.querySelector('.m3').textContent = fmt(total(d)) + ' m³';
+                b.querySelector('.m3').innerHTML = fmt(total(d)) + ' m³<small style="display:block;text-align:right">' + fmtE(total(d) * PRIX) + '</small>';
                 b.addEventListener('click', () => { venuDeAccueil = true; location.hash = '#d-' + d.id; });
                 box.appendChild(b);
             });
@@ -205,14 +210,15 @@
             d.grumes.forEach((g, i) => {
                 const tr = document.createElement('tr');
                 if (g.id === edit) tr.className = 'edition';
-                tr.innerHTML = '<td></td><td></td><td></td><td></td><td class="x"><button aria-label="Supprimer cette grume">×</button></td>';
+                tr.innerHTML = '<td></td><td></td><td></td><td></td><td></td><td class="x"><button aria-label="Supprimer cette grume">×</button></td>';
                 const c = tr.children;
                 c[0].textContent = i + 1;
-                c[1].textContent = brut(g.d) + ' cm';
-                c[2].textContent = brut(g.l) + ' m';
-                c[3].textContent = fmt(vol(g)) + ' m³';
+                c[1].textContent = brut(g.d);
+                c[2].textContent = brut(g.l);
+                c[3].textContent = fmt(vol(g));
+                c[4].textContent = fmtE(vol(g) * PRIX);
                 tr.addEventListener('click', () => commencerModif(g.id));
-                c[4].firstChild.addEventListener('click', (e) => {
+                c[5].firstChild.addEventListener('click', (e) => {
                     e.stopPropagation();
                     if (confirm('Supprimer la grume n° ' + (i + 1) + ' ?')) {
                         d.grumes.splice(i, 1);
@@ -226,14 +232,17 @@
             $('tableau').hidden = vide;
             $('aucune').hidden = !vide;
             $('astuce').hidden = vide;
-            $('total').textContent = fmt(total(d)) + ' m³';
+            $('total').textContent = fmt(total(d));
+            $('total-prix').textContent = fmtE(total(d) * PRIX);
             calculer();
         }
 
         function calculer() {
             const dd = num($('diametre').value), l = num($('longueur').value);
             const ok = dd > 0 && l > 0;
-            $('volume').textContent = fmt(ok ? vol({ d: dd, l }) : 0) + ' m³';
+            const v = ok ? vol({ d: dd, l }) : 0;
+            $('volume').textContent = fmt(v) + ' m³';
+            $('prix-grume').textContent = fmtE(v * PRIX);
             $('ajouter').disabled = !ok;
             $('ajouter').textContent = edit ? 'Enregistrer la modification' : 'Ajouter la grume';
             $('annuler').hidden = !edit;
