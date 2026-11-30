@@ -75,6 +75,7 @@
         .resultat { border-radius:20px; }
         .dossier { border:0; border-left:8px solid var(--foret); border-radius:18px; box-shadow:0 6px 20px rgba(28,39,28,.08); }
         h1 { font-size:1.6rem; letter-spacing:-.01em; }
+        input::placeholder { font-size:1rem; font-weight:400; color:#7d8a7a; }
         .deco { display:block; margin:14px auto 0; }
     </style>
 </head>
@@ -88,8 +89,7 @@
             <p class="doux">Faites un dossier par chantier ou par lot.</p>
         </header>
         <div class="carte nouveau">
-            <label for="nom-dossier">Nouveau dossier</label>
-            <input id="nom-dossier" type="text" placeholder="Ex : Chantier Dupont" autocomplete="off" maxlength="60">
+            <input id="nom-dossier" type="text" placeholder="Nom du dossier (ex : Dupont)" aria-label="Nom du nouveau dossier" autocomplete="off" maxlength="60">
             <button class="principal" id="creer">+ Créer le dossier</button>
         </div>
         <div id="liste-dossiers"></div>
@@ -112,12 +112,10 @@
             <div class="modif" id="bandeau" hidden>Vous modifiez la grume n° <span id="num-modif"></span></div>
             <div class="champs">
                 <div>
-                    <label for="diametre">Diamètre</label>
-                    <div class="saisie"><input id="diametre" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unite">cm</span></div>
+                    <div class="saisie"><input id="diametre" type="text" inputmode="decimal" autocomplete="off" placeholder="Diamètre" aria-label="Diamètre en centimètres"><span class="unite">cm</span></div>
                 </div>
                 <div>
-                    <label for="longueur">Longueur</label>
-                    <div class="saisie"><input id="longueur" type="text" inputmode="decimal" autocomplete="off" placeholder="0"><span class="unite">m</span></div>
+                    <div class="saisie"><input id="longueur" type="text" inputmode="decimal" autocomplete="off" placeholder="Longueur" aria-label="Longueur en mètres"><span class="unite">m</span></div>
                 </div>
             </div>
             <div class="resultat" aria-live="polite"><span>Volume de cette grume</span><strong id="volume">0,000 m³</strong></div>
