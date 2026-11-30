@@ -89,7 +89,7 @@
             <p class="doux">Faites un dossier par chantier ou par lot.</p>
         </header>
         <div class="carte nouveau">
-            <input id="nom-dossier" type="text" placeholder="Nom du dossier (ex : Dupont)" aria-label="Nom du nouveau dossier" autocomplete="off" maxlength="60">
+            <input id="nom-dossier" type="text" placeholder="Nom du dossier" aria-label="Nom du nouveau dossier" autocomplete="off" maxlength="60">
             <button class="principal" id="creer">+ Créer le dossier</button>
         </div>
         <div id="liste-dossiers"></div>
